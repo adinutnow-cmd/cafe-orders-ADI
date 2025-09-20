@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ADI - Track Your Order</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff3cd;
+      text-align: center;
+      padding-top: 50px;
+      transition: background-color 0.5s;
+    }
+    h2 { color: #856404; }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 200px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-right: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #ffc107;
+      color: #856404;
+      cursor: pointer;
+    }
+    button:hover { background-color: #e0a800; }
+    #status { margin-top: 20px; font-size: 18px; color: #856404; }
+    .ready { color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h2>ADI - Track Your Order</h2>
+<p>Enter your order number:</p>
+<input id="orderId" type="text" placeholder="e.g. 7">
+<button onclick="startListening()">Confirm</button>
+
+<p id="status"></p>
+
+<audio id="readySound" src="ready.mp3" preload="auto"></audio>
+
+<script type="module">
+  // Firebase v9/v12 modular imports
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
+
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyDOoOCdWjdQ5eEdjqUlXvOMBRr6tNAujzI",
+    authDomain: "first-proj-26e93.firebaseapp.com",
+    databaseURL: "https://first-proj-26e93-default-rtdb.firebaseio.com",
+    projectId: "first-proj-26e93",
+    storageBucket: "first-proj-26e93.firebasestorage.app",
+    messagingSenderId: "939884755349",
+    appId: "1:939884755349:web:81f4666a00d0f5952a9e9c",
+    measurementId: "G-D20036Q3KQ"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Start listening for order updates
+  window.startListening = function() {
+    const orderId = document.getElementById("orderId").value.trim();
+    if (!orderId) {
+      document.getElementById("status").innerText = "⚠️ Please enter your order number.";
+      return;
+    }
+
+    document.getElementById("status").innerText = "Waiting for order #" + orderId + "...";
+
+    const orderRef = ref(db, "orders/" + orderId);
+    const sound = document.getElementById("readySound");
+
+    onValue(orderRef, (snapshot) => {
+      if (snapshot.exists() && snapshot.val() === "ready") {
+        document.getElementById("status").innerHTML = "✅ Your order #" + orderId + " is ready!";
+        document.getElementById("status").classList.add("ready");
+
+        // تشغيل الصوت
+        sound.play().catch(e => console.log(e));
+
+        // تومض الخلفية للأخضر لمدة 1.5 ثانية ثم تعود للأصفر
+        document.body.style.backgroundColor = "#d4edda"; // أخضر فاتح
+        setTimeout(() => {
+          document.body.style.backgroundColor = "#fff3cd"; // أصفر أصلي
+        }, 1500);
+      }
+    });
+  };
+</script>
+
+</body>
+</html>
